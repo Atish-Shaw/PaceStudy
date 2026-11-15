@@ -1,18 +1,35 @@
+import session from "express-session";
+import connectPgSimple from "connect-pg-simple";
 import express from "express";
 import dotenv from "dotenv";
 import pool from "./config/db.js";
 import authRouter from "./routes/authRouter.js";
 
-
 dotenv.config();
 
 const app = express();
-app.use(express.json())
+app.use(express.json());
+
+const PgStore = connectPgSimple(session);
+
+app.use(
+  session({
+    store: new PgStore({ pool: pool, tableName: "session" }),
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 1000 * 60 * 60 * 24 * 7,
+    },
+  })
+);
 
 app.use("/auth", authRouter);
 
-
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-    console.log(`Server running on port http://localhost:${PORT}`);
+  console.log(`Server running on port http://localhost:${PORT}`);
 });
