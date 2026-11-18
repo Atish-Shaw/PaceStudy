@@ -101,3 +101,14 @@ export async function getMe(req, res) {
     return res.status(500).json({ message: "Something went wrong" });
   }
 }
+
+export async function logOut(req,res){
+  req.session.destroy((err)=>{
+    if(err){
+      console.error(err);
+      return res.status(500).json({message:"Something went wrong"});
+    }
+    res.clearCookie('connect.sid');
+    return res.status(200).json({ message: "Logged out" });
+  })
+}
