@@ -81,10 +81,6 @@ export async function login(req,res){
 
 export async function getMe(req, res) {
   try {
-    if (!req.session.userId) {
-      return res.status(401).json({ message: "Not logged in" });
-    }
-
     const result = await pool.query(
       "SELECT id, username, email, created_at FROM users WHERE id = $1",
       [req.session.userId]
