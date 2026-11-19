@@ -2,12 +2,21 @@ import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
 import express from "express";
 import dotenv from "dotenv";
+import cors from "cors";
 import pool from "./config/db.js";
 import authRouter from "./routes/authRouter.js";
 
 dotenv.config();
-
 const app = express();
+
+app.use(
+  cors({
+    origin: process.env.FRONTEND_URL,
+    credentials: true,
+  })
+);
+
+
 app.use(express.json());
 
 const PgStore = connectPgSimple(session);
