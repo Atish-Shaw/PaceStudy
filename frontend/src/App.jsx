@@ -1,12 +1,26 @@
-import { useEffect } from "react";
-import { api } from "./services/api";
+
+import { Routes, Route, Navigate } from 'react-router-dom';
+
+import Login from './pages/Login';
+import Signup from './pages/Signup';
+import Dashboard from './pages/Dashboard';
+import ProtectedRoute from './components/ProtectedRoute';
 
 export default function App() {
-  useEffect(() => {
-    api("/auth/me")
-      .then((data) => console.log("logged in:", data))
-      .catch((err) => console.log("not logged in:", err.message));
-  }, []);
+  return (
+    <Routes>
 
-  return <h1>Study Tracker</h1>;
+      <Route path="/login" element={<Login />} />
+      <Route path="/signup" element={<Signup />} />
+
+      <Route
+        path="/dashboard"
+        element={
+          <ProtectedRoute>
+            <Dashboard />
+          </ProtectedRoute>
+        }
+      />
+    </Routes>
+  );
 }
