@@ -10,6 +10,7 @@ import {
   BarChart3,
 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
+import Background from "../layout/background";
 
 export default function Login() {
   const { user, loading, login } = useAuth();
@@ -51,49 +52,8 @@ export default function Login() {
   return (
     <div className="relative min-h-screen bg-[#08080A] text-white font-sans selection:bg-[#FC4C02] selection:text-white overflow-x-hidden">
       {/* Architectural Hairline Bento Grid Backdrop + Bottom-Left Terracotta Glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
-      >
-        <div
-          className="absolute -bottom-48 -left-48 h-[680px] w-[780px] rounded-full opacity-85 blur-[130px]"
-          style={{
-            background:
-              "radial-gradient(circle at 30% 70%, #FF6B2B 0%, #EA4C10 38%, #9A2B09 68%, transparent 100%)",
-          }}
-        />
-        <div className="mx-auto grid h-full max-w-7xl grid-cols-1 border-x border-white/[0.06] md:grid-cols-3">
-          <div className="border-b border-white/[0.06] md:border-b-0 md:border-r" />
-          <div className="border-b border-white/[0.06] md:border-b-0 md:border-r" />
-          <div />
-        </div>
-      </div>
+      <Background />
 
-      {/* Navbar */}
-      <nav className="relative z-10 border-b border-white/[0.08] bg-[#08080A]/70 backdrop-blur-md">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
-          <Link to="/" className="text-2xl font-extrabold tracking-tight">
-            Pace<span className="text-[#FC4C02]">Study.</span>
-          </Link>
-
-          <div className="flex items-center gap-3 text-sm text-zinc-400">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.03] px-4 py-2 mr-6 font-medium text-zinc-300 transition hover:border-white/25 hover:bg-white/[0.08] hover:text-white"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Home
-            </Link>
-
-            <Link
-              to="/signup"
-              className="rounded-lg bg-white px-4 py-2 font-semibold text-[#08080A] transition hover:bg-zinc-200"
-            >
-              Sign up
-            </Link>
-          </div>
-        </div>
-      </nav>
 
       {/* Main Content */}
       <main className="relative z-10 flex min-h-[calc(100vh-81px)] items-center justify-center px-6 py-12">
@@ -206,10 +166,6 @@ export default function Login() {
           {/* Right Side — Minimalist Architectural Branding Panel */}
           <div className="relative hidden flex-col justify-between border-t border-white/[0.08] bg-gradient-to-b from-white/[0.02] to-[#160b07]/70 p-12 lg:col-span-5 lg:flex lg:border-t-0 lg:border-l">
             <div>
-              <p className="font-mono text-xs uppercase tracking-[0.24em] text-[#FF6B2B]">
-                02 // STAY IN MOTION
-              </p>
-
               <h2 className="mt-6 text-3xl font-semibold leading-snug tracking-tight text-white">
                 Consistency beats intensity{" "}
                 <span className="text-[#FF6B2B]">every single day.</span>

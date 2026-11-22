@@ -51,7 +51,7 @@ export async function login(req,res){
     const cleanEmail=email.trim().toLowerCase();
 
     const userDetails = await pool.query(`
-      SELECT id,username,email,password_hash FROM users WHERE email=$1 
+      SELECT id,username,email,password_hash,created_at FROM users WHERE email=$1 
       `,[cleanEmail]);
 
     const user= userDetails.rows[0];
@@ -70,7 +70,8 @@ export async function login(req,res){
     return res.status(200).json({
       id:user.id,
       username:user.username,
-      email:user.email
+      email:user.email,
+      created_at: user.created_at
     });
   }
   catch(err){
