@@ -1,5 +1,5 @@
-import { useState, useEffect, useRef } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { Link} from "react-router-dom";
 import {
   Play,
   Square,
@@ -13,13 +13,9 @@ import {
 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 
-// Sample preview subjects styled like Home.jsx
-const SUBJECT_PREVIEWS = [
-  
-];
 
 export default function Dashboard() {
-  const { user, loading, logout } = useAuth();
+  const { user} = useAuth();
 
   // Stopwatch timer state (00:00:00)
   const [seconds, setSeconds] = useState(0);
@@ -33,20 +29,6 @@ export default function Dashboard() {
     }, 1000);
     return () => clearInterval(interval);
   }, [isRunning]);
-
-  if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-[#08080A] text-white">
-        <div className="flex items-center gap-3 font-mono text-sm text-zinc-400">
-          <span className="h-2.5 w-2.5 rounded-full bg-[#FC4C02] animate-ping" />
-          Loading...
-        </div>
-      </div>
-    );
-  }
-
-  if (!user) return <Navigate to="/login" replace />;
-
 
   // Format seconds as MM:SS or HH:MM:SS (starts at 00:00)
   function formatTime(totalSecs) {
@@ -72,16 +54,15 @@ export default function Dashboard() {
   return (
     <div className="relative flex min-h-screen flex-col  text-white font-sans selection:bg-[#FC4C02] selection:text-white overflow-x-hidden">
       
-
       {/* MAIN HERO SECTION */}
       <main className="relative z-10 mx-auto w-full max-w-7xl flex-1 px-6 py-10">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
           {/* LEFT COLUMN (4 cols): User Details Card + Subject Previews Card */}
           <div className="space-y-6 lg:col-span-4">
             {/* 1. Small Square-Style User Profile & Stats Card */}
-            <div className="rounded-2xl border border-white/[0.08] bg-[#0B0B0F]/85 p-6 backdrop-blur-xl">
+            <div className="rounded-2xl border border-white/8 bg-[#0B0B0F]/85 p-6 backdrop-blur-xl">
               <div className="flex items-center gap-4">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#FC4C02]/40 bg-gradient-to-br from-[#FC4C02] to-[#9A2B09] font-mono text-lg font-bold text-white shadow-[0_0_25px_rgba(252,76,2,0.25)]">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[#FC4C02]/40 bg-linear-to-br from-[#FC4C02] to-[#9A2B09] font-mono text-lg font-bold text-white shadow-[0_0_25px_rgba(252,76,2,0.25)]">
                   {initials}
                 </div>
                 <div className="min-w-0">
@@ -96,31 +77,31 @@ export default function Dashboard() {
               </div>
 
               {/* 3 Stat Tiles: Total Subjects, Total Sessions, Hr/Day Goal */}
-              <div className="mt-6 grid grid-cols-3 gap-2.5 border-t border-white/[0.08] pt-5">
-                <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 text-center">
+              <div className="mt-6 grid grid-cols-3 gap-2.5 border-t border-white/8 pt-5">
+                <div className="rounded-xl border border-white/6 bg-white/2 p-3 text-center">
                   <Layers className="mx-auto h-4 w-4 text-[#FF6B2B]" />
                   <p className="mt-1.5 font-mono text-lg font-semibold text-white">
-                    {SUBJECT_PREVIEWS.length}
+                    0
                   </p>
                   <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
                     Subjects
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 text-center">
+                <div className="rounded-xl border border-white/6 bg-white/2 p-3 text-center">
                   <Clock className="mx-auto h-4 w-4 text-[#FF6B2B]" />
                   <p className="mt-1.5 font-mono text-lg font-semibold text-white">
-                    14
+                    0
                   </p>
                   <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
                     Sessions
                   </p>
                 </div>
 
-                <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-3 text-center">
+                <div className="rounded-xl border border-white/6 bg-white/2 p-3 text-center">
                   <Target className="mx-auto h-4 w-4 text-[#FF6B2B]" />
                   <p className="mt-1.5 font-mono text-lg font-semibold text-white">
-                    4.0h
+                    0
                   </p>
                   <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
                     Hr / Day
@@ -130,7 +111,7 @@ export default function Dashboard() {
             </div>
 
             {/* 2. Same-Width Subject Preview Card + Extend Button */}
-            <div className="rounded-2xl border border-white/[0.08] bg-[#0B0B0F]/85 p-6 backdrop-blur-xl">
+            <div className="rounded-2xl border border-white/8 bg-[#0B0B0F]/85 p-6 backdrop-blur-xl">
               <div className="flex items-center justify-between">
                 <div>
                   <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#FF6B2B]">
@@ -143,7 +124,7 @@ export default function Dashboard() {
 
                 <Link
                   to="/subjects"
-                  className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/[0.04] px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#FC4C02]/50 hover:bg-[#FC4C02]/10 hover:text-white"
+                  className="inline-flex items-center gap-1 rounded-lg border border-white/10 bg-white/4 px-3 py-1.5 text-xs font-medium text-zinc-200 transition hover:border-[#FC4C02]/50 hover:bg-[#FC4C02]/10 hover:text-white"
                 >
                   Extend
                   <ArrowUpRight className="h-3.5 w-3.5 text-[#FF6B2B]" />
@@ -160,8 +141,8 @@ export default function Dashboard() {
           {/* MIDDLE / RIGHT COLUMN (8 cols): Top Live Timer + Empty Workspace Below */}
           <div className="space-y-6 lg:col-span-8">
             {/* Top Live Study Timer Card */}
-            <div className="rounded-2xl border border-white/[0.08] bg-[#0B0B0F]/85 p-8 backdrop-blur-xl">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] pb-5">
+            <div className="rounded-2xl border border-white/8 bg-[#0B0B0F]/85 p-8 backdrop-blur-xl">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/8 pb-5">
                 <div className="inline-flex items-center gap-2">
                   <span
                     className={`h-2 w-2 rounded-full ${
@@ -174,7 +155,7 @@ export default function Dashboard() {
                 </div>
 
                 {/* Current Date Pill */}
-                <div className="inline-flex items-center gap-2 rounded-lg border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 font-mono text-xs text-zinc-300">
+                <div className="inline-flex items-center gap-2 rounded-lg border border-white/8 bg-white/3 px-3 py-1.5 font-mono text-xs text-zinc-300">
                   <Calendar className="h-3.5 w-3.5 text-[#FF6B2B]" />
                   {todayFormatted}
                 </div>
@@ -214,7 +195,7 @@ export default function Dashboard() {
                     <button
                       type="button"
                       onClick={() => setSeconds(0)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm font-medium text-zinc-400 transition hover:border-white/25 hover:text-white cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/3 px-4 py-3 text-sm font-medium text-zinc-400 transition hover:border-white/25 hover:text-white cursor-pointer"
                     >
                       <RotateCcw className="h-4 w-4" />
                       Reset
@@ -225,7 +206,7 @@ export default function Dashboard() {
             </div>
 
             {/* Below Timer: Clean Empty Slot Ready for Next Feature */}
-            <div className="flex min-h-[260px] flex-col items-center justify-center rounded-2xl border border-dashed border-white/[0.1] bg-[#0B0B0F]/50 p-8 text-center backdrop-blur-md">
+            <div className="flex min-h-65 flex-col items-center justify-center rounded-2xl border border-dashed border-white/10 bg-[#0B0B0F]/50 p-8 text-center backdrop-blur-md">
               <p className="font-mono text-xs uppercase tracking-[0.2em] text-zinc-500">
                 Session Feed &amp; Daily Log Slot
               </p>
@@ -239,7 +220,7 @@ export default function Dashboard() {
       </main>
 
       {/* FOOTER (Matching Theme) */}
-      <footer className="relative z-10 mt-12 border-t border-white/[0.08] bg-[#08080A]/80 backdrop-blur-md">
+      <footer className="relative z-10 mt-12 border-t border-white/8 bg-[#08080A]/80 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-6 py-6 sm:flex-row">
           <div className="flex items-center gap-3">
             <span className="text-lg font-extrabold tracking-tight">

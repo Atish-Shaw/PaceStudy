@@ -11,7 +11,6 @@ import {
 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { register } from "../services/authService";
-import Background from "../layout/background";
 
 export default function Signup() {
   const { user, loading, login } = useAuth();
@@ -59,17 +58,14 @@ export default function Signup() {
   }
 
   return (
-    <div className="relative min-h-screen bg-[#08080A] text-white font-sans selection:bg-[#FC4C02] selection:text-white overflow-x-hidden">
-      {/* Architectural Hairline Bento Grid Backdrop + Bottom-Left Terracotta Glow */}
-      <Background />
-
-
+    <div className="relative min-h-screen text-white font-sans selection:bg-[#FC4C02] selection:text-white overflow-x-hidden">
+      
       {/* Main Content */}
       <main className="relative z-10 flex min-h-[calc(100vh-81px)] items-center justify-center px-6 py-12">
         <div className="grid w-full max-w-6xl grid-cols-1 overflow-hidden rounded-2xl border border-white/10 bg-[#0B0B0F]/85 shadow-[0_24px_80px_rgba(0,0,0,0.65)] backdrop-blur-xl lg:grid-cols-12">
           {/* Left Side — Connected Sign-Up Form */}
           <div className="p-8 sm:p-12 lg:col-span-7 lg:p-14">
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 font-mono text-xs uppercase tracking-wider text-zinc-300">
+            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/4 px-3.5 py-1.5 font-mono text-xs uppercase tracking-wider text-zinc-300">
               <span className="h-1.5 w-1.5 rounded-full bg-[#FC4C02] animate-pulse" />
               Start your journey
             </div>
@@ -106,7 +102,7 @@ export default function Signup() {
                     setUsername(e.target.value);
                   }}
                   required
-                  className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3.5 text-base text-white placeholder:text-zinc-600 outline-none transition focus:border-[#FC4C02] focus:bg-white/[0.05] focus:ring-1 focus:ring-[#FC4C02]"
+                  className="w-full rounded-xl border border-white/10 bg-white/3 px-4 py-3.5 text-base text-white placeholder:text-zinc-600 outline-none transition focus:border-[#FC4C02] focus:bg-white/5 focus:ring-1 focus:ring-[#FC4C02]"
                 />
               </div>
 
@@ -126,7 +122,7 @@ export default function Signup() {
                     setEmail(e.target.value);
                   }}
                   required
-                  className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3.5 text-base text-white placeholder:text-zinc-600 outline-none transition focus:border-[#FC4C02] focus:bg-white/[0.05] focus:ring-1 focus:ring-[#FC4C02]"
+                  className="w-full rounded-xl border border-white/10 bg-white/3 px-4 py-3.5 text-base text-white placeholder:text-zinc-600 outline-none transition focus:border-[#FC4C02] focus:bg-white/5 focus:ring-1 focus:ring-[#FC4C02]"
                 />
               </div>
 
@@ -148,7 +144,7 @@ export default function Signup() {
                     }}
                     required
                     minLength={8}
-                    className="w-full rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3.5 pr-11 text-base text-white placeholder:text-zinc-600 outline-none transition focus:border-[#FC4C02] focus:bg-white/[0.05] focus:ring-1 focus:ring-[#FC4C02]"
+                    className="w-full rounded-xl border border-white/10 bg-white/3 px-4 py-3.5 pr-11 text-base text-white placeholder:text-zinc-600 outline-none transition focus:border-[#FC4C02] focus:bg-white/5 focus:ring-1 focus:ring-[#FC4C02]"
                   />
                   <button
                     type="button"
@@ -194,7 +190,7 @@ export default function Signup() {
           </div>
 
           {/* Right Side — Minimalist Architectural Branding Panel */}
-          <div className="relative hidden flex-col justify-between border-t border-white/[0.08] bg-gradient-to-b from-white/[0.02] to-[#160b07]/70 p-12 lg:col-span-5 lg:flex lg:border-t-0 lg:border-l">
+          <div className="relative hidden flex-col justify-between border-t border-white/8 bg-linear-to-b from-white/2 to-[#160b07]/70 p-12 lg:col-span-5 lg:flex lg:border-t-0 lg:border-l">
             <div>
               <h2 className="mt-6 text-3xl font-semibold leading-snug tracking-tight text-white">
                 Every great result starts with a{" "}
@@ -227,7 +223,7 @@ export default function Signup() {
                 </div>
               </div>
 
-              <div className="space-y-2.5 border-t border-white/[0.08] pt-5 text-sm text-zinc-300">
+              <div className="space-y-2.5 border-t border-white/8 pt-5 text-sm text-zinc-300">
                 <div className="flex items-center gap-2.5">
                   <CheckCircle2 className="h-4 w-4 text-[#FF6B2B]" />
                   <span>Free forever for individual students</span>

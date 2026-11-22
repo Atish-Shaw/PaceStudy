@@ -13,7 +13,6 @@ import {
   Layers,
   Activity,
 } from 'lucide-react';
-import Navbar from '../components/navbar/Navbar';
 import Background from '../layout/background';
 
 const SAMPLE_ACTIVITIES = [
@@ -89,11 +88,8 @@ export default function Home() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#08080A] text-white selection:bg-[#FC4C02] selection:text-white overflow-x-hidden">
+    <div className="relative min-h-screen text-white selection:bg-[#FC4C02] selection:text-white overflow-x-hidden">
       
-      {/* Architectural Hairline Bento Grid Backdrop + Bottom-Left Terracotta Glow */}
-      <Background/>
-
       {/* Main Content */}
       <main className="relative z-10">
         {/* HERO BENTO SECTION */}

@@ -38,7 +38,7 @@ export default function DashboardNavbar() {
   return (
     <nav
       ref={navRef}
-      className="relative z-30 border-b border-white/[0.08] bg-[#08080A]/80 backdrop-blur-md"
+      className="relative z-30 border-b border-white/8 bg-[#08080A]/80 backdrop-blur-md"
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
 
@@ -66,7 +66,7 @@ export default function DashboardNavbar() {
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition cursor-pointer ${
                   openMenu === "dashboard"
                     ? "bg-white/10 text-white"
-                    : "text-zinc-300 hover:bg-white/[0.05] hover:text-white"
+                    : "text-zinc-300 hover:bg-white/5 hover:text-white"
                 }`}
               >
                 Dashboard
@@ -123,7 +123,7 @@ export default function DashboardNavbar() {
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium transition cursor-pointer ${
                   openMenu === "tracker"
                     ? "bg-white/10 text-white"
-                    : "text-zinc-300 hover:bg-white/[0.05] hover:text-white"
+                    : "text-zinc-300 hover:bg-white/5 hover:text-white"
                 }`}
               >
                 Tracker
@@ -167,7 +167,7 @@ export default function DashboardNavbar() {
         <button
           type="button"
           onClick={handleLogout}
-          className="rounded-lg border border-white/10 bg-white/[0.04] px-4 py-2 text-sm font-medium text-white transition hover:border-white/25 hover:bg-white/[0.08] cursor-pointer"
+          className="rounded-lg border border-white/10 bg-white/4 px-4 py-2 text-sm font-medium text-white transition hover:border-white/25 hover:bg-white/8 cursor-pointer"
         >
           Logout
         </button>

@@ -8,7 +8,7 @@
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "node --watch src/app.js",
     "mig": "node src/migrate.js",
-    "start": "nodesrc/app.js"
+    "start": "node src/app.js"
   },
   "keywords": [],
   "author": "",
