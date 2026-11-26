@@ -6,6 +6,7 @@ import cors from "cors";
 import pool from "./config/db.js";
 import authRouter from "./routes/authRouter.js";
 import subjectRouter from "./routes/subjectRouter.js";
+import sessionRouter from "./routes/sessionRouter.js";
 
 dotenv.config();
 const app = express();
@@ -41,6 +42,7 @@ app.use(
 app.use("/auth", authRouter);
 
 app.use("/subjects" , subjectRouter);
+app.use("/sessions" ,sessionRouter);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {

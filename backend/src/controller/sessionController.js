@@ -1,0 +1,91 @@
+import pool from "../config/db.js";
+
+export async function startSession(req, res) {
+  try {
+    const userId = req.session.userId;
+    const { subject_id } = req.body;
+
+    const hasSubject = subject_id !== undefined && subject_id !== null;
+
+    if (hasSubject) {
+      if (!Number.isInteger(subject_id) || subject_id < 1 || subject_id > 2147483647) {
+        return res.status(400).json({ message: "Invalid id" });
+      }
+
+      const subject = await pool.query(
+        `SELECT id FROM subjects WHERE id = $1 AND user_id = $2`,
+        [subject_id, userId]
+      );
+
+      if (subject.rowCount === 0) {
+        return res.status(404).json({ message: "Subject not found" });
+      }
+    }
+
+    const result = await pool.query(
+      `INSERT INTO sessions (user_id, subject_id)
+       VALUES ($1, $2)
+       RETURNING id, subject_id, started_at, ended_at`,
+      [userId, hasSubject ? subject_id : null]
+    );
+
+    return res.status(201).json(result.rows[0]);
+  } catch (err) {
+    if (err.code === "23505") {
+      return res.status(409).json({ message: "A session is already running" });
+    }
+    console.error(err);
+    return res.status(500).json({ message: "Something went wrong" });
+  }
+}
+
+export async function stopSession(req, res) {
+  try {
+    const userId = req.session.userId;
+    const { notes } = req.body;
+
+    const cleanNotes =
+      typeof notes === "string" && notes.trim() ? notes.trim() : null;
+
+    const result = await pool.query(
+      `UPDATE sessions
+       SET ended_at = now(), notes = $2
+       WHERE user_id = $1 AND ended_at IS NULL
+       RETURNING id, subject_id, started_at, ended_at, notes`,
+      [userId, cleanNotes]
+    );
+
+    if (result.rowCount === 0) {
+      return res.status(404).json({ message: "No running session" });
+    }
+
+    return res.status(200).json(result.rows[0]);
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: "Something went wrong" });
+  }
+}
+
+export async function getCurrentSession(req, res){
+    try{
+        const userId = req.session.userId;
+        const result = await pool.query(
+        `SELECT s.id, s.subject_id, s.started_at, s.ended_at,
+                sub.name AS subject_name
+        FROM sessions s
+        LEFT JOIN subjects sub ON sub.id = s.subject_id
+        WHERE s.user_id = $1 AND s.ended_at IS NULL
+        LIMIT 1`,
+        [userId]
+        );
+    
+        const activeSession = result.rows[0] || null;
+
+        return res.status(200).json(activeSession);
+        
+    }
+    catch(err){
+        console.error(err);
+        return res.status(500).json({message:"Something went wrong"});
+    }
+}
