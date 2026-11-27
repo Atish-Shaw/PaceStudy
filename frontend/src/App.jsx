@@ -8,6 +8,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import PublicLayout from './layout/PublicLayout';
 import AuthLayout from './layout/AuthLayout';
 import DashboardLayout from "./layout/DashboardLayout";
+import Subjects from './pages/Subjects';
 
 export default function App() {
   return (
@@ -25,6 +26,7 @@ export default function App() {
       
       <Route element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
         <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/subjects" element={<Subjects />} />
       </Route>
 
       <Route path="*" element={<p>Page not found</p>} />

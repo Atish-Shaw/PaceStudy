@@ -16,6 +16,18 @@ import {
 import { useAuth } from "../hooks/useAuth";
 import { useStudySession } from "../hooks/useStudySession";
 
+function formatTime(totalSecs) {
+    const hrs = Math.floor(totalSecs / 3600);
+    const mins = Math.floor((totalSecs % 3600) / 60);
+    const secs = totalSecs % 60;
+
+    const pad = (n) => String(n).padStart(2, "0");
+
+    return hrs > 0
+      ? `${pad(hrs)}:${pad(mins)}:${pad(secs)}`
+      : `${pad(mins)}:${pad(secs)}`;
+  }
+
 export default function Dashboard() {
   const { user } = useAuth();
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -25,9 +37,11 @@ export default function Dashboard() {
     subjects,
     selectedSubjectId,
     setSelectedSubjectId,
+    currentSession,
     isRunning,
     elapsed,
     busy,
+    loading,
     error,
     start,
     stop,
@@ -43,18 +57,6 @@ export default function Dashboard() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  function formatTime(totalSecs) {
-    const hrs = Math.floor(totalSecs / 3600);
-    const mins = Math.floor((totalSecs % 3600) / 60);
-    const secs = totalSecs % 60;
-
-    const pad = (n) => String(n).padStart(2, "0");
-
-    return hrs > 0
-      ? `${pad(hrs)}:${pad(mins)}:${pad(secs)}`
-      : `${pad(mins)}:${pad(secs)}`;
-  }
-
   const todayFormatted = new Date().toLocaleDateString("en-US", {
     weekday: "short",
     month: "short",
@@ -68,6 +70,12 @@ export default function Dashboard() {
   const initials = displayName.slice(0, 2).toUpperCase();
 
   const selectedSubject = subjects.find((s) => s.id === selectedSubjectId);
+
+  const dropdownLabel = isRunning
+    ? currentSession.subject_name || "General Study"
+    : selectedSubject
+      ? selectedSubject.name
+      : "General Study";
 
   return (
     <div className="relative flex min-h-screen flex-col text-white font-sans selection:bg-[#FC4C02] selection:text-white overflow-x-hidden">
@@ -194,20 +202,18 @@ export default function Dashboard() {
                 <div className="relative" ref={dropdownRef}>
                   <button
                     type="button"
-                    disabled={isRunning || busy}
+                    disabled={isRunning || busy || loading}
                     onClick={() => setDropdownOpen((prev) => !prev)}
                     className={`group inline-flex items-center gap-2.5 rounded-full border px-4 py-1.5 font-mono text-xs transition-all duration-200 ${
                       dropdownOpen
                         ? "border-[#FC4C02]/60 bg-[#FC4C02]/10 text-white shadow-[0_0_20px_rgba(252,76,2,0.15)]"
-                        : "border-white/10 bg-white/[0.04] text-zinc-300 hover:border-white/20 hover:bg-white/[0.07] hover:text-white"
+                        : "border-white/10 bg-white/4 text-zinc-300 hover:border-white/20 hover:bg-white/[0.07] hover:text-white"
                     } disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer`}
                   >
                     <BookOpen className="h-3.5 w-3.5 text-[#FF6B2B]" />
-                    <span className="max-w-[180px] truncate">
-                      {selectedSubject
-                        ? selectedSubject.name
-                        : "General Study"}
-                    </span>
+                      <span className="max-w-45 truncate">
+                        {dropdownLabel}
+                      </span>
                     <ChevronDown
                       className={`h-3.5 w-3.5 text-zinc-400 transition-transform duration-200 ${
                         dropdownOpen ? "rotate-180 text-[#FF6B2B]" : ""
@@ -270,6 +276,15 @@ export default function Dashboard() {
                         );
                       })}
                     </div>
+                                        {!loading && subjects.length === 0 && (
+                      <Link
+                        to="/subjects"
+                        onClick={() => setDropdownOpen(false)}
+                        className="mt-1 flex w-full items-center rounded-lg border-t border-white/6 px-3 py-2 font-mono text-xs text-[#FF6B2B] transition hover:bg-white/5 hover:text-white"
+                      >
+                        + Add a subject
+                      </Link>
+                    )}
                   </div>
                 </div>
               </div>
@@ -288,7 +303,7 @@ export default function Dashboard() {
                   <button
                     type="button"
                     onClick={start}
-                    disabled={isRunning || busy}
+                    disabled={isRunning || busy || loading}
                     className="inline-flex items-center gap-2 rounded-xl bg-white px-7 py-3 text-sm font-semibold text-[#08080A] shadow-[0_0_25px_rgba(255,255,255,0.16)] transition hover:bg-zinc-200 disabled:cursor-not-allowed disabled:opacity-45 cursor-pointer"
                   >
                     <Play className="h-4 w-4 fill-[#08080A]" />
@@ -298,7 +313,7 @@ export default function Dashboard() {
                   <button
                     type="button"
                     onClick={stop}
-                    disabled={!isRunning || busy}
+                    disabled={!isRunning || busy || loading}
                     className="inline-flex items-center gap-2 rounded-xl border border-[#FC4C02]/40 bg-[#FC4C02]/15 px-7 py-3 text-sm font-semibold text-[#FF6B2B] transition hover:bg-[#FC4C02]/25 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
                   >
                     <Square className="h-4 w-4 fill-[#FF6B2B]" />

@@ -7,15 +7,15 @@ export const createSubject = (name)=>
     });
 
 
-export const renameSubject = (name)=>
-    api("/subjects/${id}",{
-        method:"POST",
+export const renameSubject = (id,name)=>
+    api(`/subjects/${id}`,{
+        method:"PATCH",
         body:JSON.stringify({name}),
     });
 
 export const getSubjects = ()=> api("/subjects");
 
 export const deleteSubject = (id)=>
-    api("/subject/${id}",{
+    api(`/subjects/${id}`,{
         method:"DELETE"
     });

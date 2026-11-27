@@ -38,7 +38,7 @@ export default function DashboardNavbar() {
   return (
     <nav
       ref={navRef}
-      className="relative z-30 border-b border-white/8 bg-[#08080A]/80 backdrop-blur-md"
+      className="relative z-10 border-b border-white/8 bg-[#08080A]/70 backdrop-blur-md"
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
 

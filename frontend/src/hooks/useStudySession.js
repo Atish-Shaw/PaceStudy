@@ -13,6 +13,7 @@ export function useStudySession() {
   const [now, setNow] = useState(() => Date.now());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
 
   const isRunning = currentSession !== null;
 
@@ -26,6 +27,9 @@ export function useStudySession() {
       })
       .catch((err) => {
         if (!cancelled) setError(err.message);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
       });
     return () => {
       cancelled = true;
@@ -49,23 +53,32 @@ export function useStudySession() {
     setCurrentSession(await getCurrentSession());
   }
 
-  async function start() {
-    if (busy || isRunning) return;
-    setBusy(true);
-    setError("");
-    try {
-      await startSession(selectedSubjectId);
-    } catch (err) {
-      if (err.message !== "A session is already running") setError(err.message);
+    async function start() {
+      if (busy || isRunning) return;
+      setBusy(true);
+      setError("");
+      try {
+        const created = await startSession(selectedSubjectId);
+        const subject = subjects.find((s) => s.id === created.subject_id);
+        setCurrentSession({
+          ...created,
+          subject_name: subject ? subject.name : null,
+        });
+      } catch (err) {
+        if (err.message === "A session is already running") {
+          // server ke hisaab se timer already chal raha hai, to uski asli state le lo
+          try {
+            await sync();
+          } catch (syncErr) {
+            setError(syncErr.message);
+          }
+        } else {
+          setError(err.message);
+        }
+      } finally {
+        setBusy(false);
+      }
     }
-    try {
-      await sync();
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setBusy(false);
-    }
-  }
 
   async function stop() {
     if (busy || !isRunning) return;
@@ -73,13 +86,13 @@ export function useStudySession() {
     setError("");
     try {
       await stopSession();
+      setCurrentSession(null);
     } catch (err) {
-      if (err.message !== "No running session") setError(err.message);
-    }
-    try {
-      await sync();
-    } catch (err) {
-      setError(err.message);
+      if (err.message === "No running session") {
+        setCurrentSession(null);
+      } else {
+        setError(err.message);
+      }
     } finally {
       setBusy(false);
     }
@@ -93,6 +106,7 @@ export function useStudySession() {
     isRunning,
     elapsed,
     busy,
+    loading,
     error,
     start,
     stop,

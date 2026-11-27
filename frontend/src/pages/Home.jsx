@@ -13,7 +13,6 @@ import {
   Layers,
   Activity,
 } from 'lucide-react';
-import Background from '../layout/background';
 
 const SAMPLE_ACTIVITIES = [
   {
