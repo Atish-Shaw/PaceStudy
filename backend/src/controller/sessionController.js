@@ -89,3 +89,60 @@ export async function getCurrentSession(req, res){
         return res.status(500).json({message:"Something went wrong"});
     }
 }
+
+export async function getTodaySummary(req, res) {
+  try {
+    const userId = req.session.userId;
+
+    const from = new Date(req.query.from);
+    if (!req.query.from || Number.isNaN(from.getTime())) {
+      return res.status(400).json({ message: "Invalid from date" });
+    }
+    const fromIso = from.toISOString();
+
+    const [totals, bySubject] = await Promise.all([
+      pool.query(
+        `SELECT
+           COUNT(*) FILTER (WHERE started_at >= $2::timestamptz)::int AS session_count,
+           COALESCE(
+             FLOOR(SUM(
+               EXTRACT(EPOCH FROM (ended_at - GREATEST(started_at, $2::timestamptz)))
+             )),
+             0
+           )::int AS total_seconds
+         FROM sessions
+         WHERE user_id = $1
+           AND ended_at IS NOT NULL
+           AND ended_at > $2::timestamptz`,
+        [userId, fromIso]
+      ),
+      pool.query(
+        `SELECT
+           s.subject_id,
+           sub.name,
+           COALESCE(
+             FLOOR(SUM(
+               EXTRACT(EPOCH FROM (s.ended_at - GREATEST(s.started_at, $2::timestamptz)))
+             )),
+             0
+           )::int AS total_seconds
+         FROM sessions s
+         LEFT JOIN subjects sub ON sub.id = s.subject_id
+         WHERE s.user_id = $1
+           AND s.ended_at IS NOT NULL
+           AND s.ended_at > $2::timestamptz
+         GROUP BY s.subject_id, sub.name
+         ORDER BY total_seconds DESC`,
+        [userId, fromIso]
+      ),
+    ]);
+
+    return res.json({
+      ...totals.rows[0],
+      by_subject: bySubject.rows,
+    });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ message: "Something went wrong" });
+  }
+}

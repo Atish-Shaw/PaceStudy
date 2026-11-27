@@ -28,6 +28,13 @@ function formatTime(totalSecs) {
       : `${pad(mins)}:${pad(secs)}`;
   }
 
+  function formatDuration(totalSecs) {
+    if (totalSecs < 60) return `${totalSecs}s`;
+    const hrs = Math.floor(totalSecs / 3600);
+    const mins = Math.floor((totalSecs % 3600) / 60);
+    return hrs > 0 ? `${hrs}h ${mins}m` : `${mins}m`;
+  }
+
 export default function Dashboard() {
   const { user } = useAuth();
   const [dropdownOpen, setDropdownOpen] = useState(false);
@@ -40,6 +47,9 @@ export default function Dashboard() {
     currentSession,
     isRunning,
     elapsed,
+    todayTotal,     
+    sessionCount,  
+    todaySubjects,
     busy,
     loading,
     error,
@@ -120,7 +130,7 @@ export default function Dashboard() {
                   <Clock className="mx-auto h-4 w-4 text-[#FF6B2B]" />
 
                   <p className="mt-1.5 font-mono text-lg font-semibold text-white">
-                    0
+                    {sessionCount}
                   </p>
 
                   <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
@@ -165,7 +175,38 @@ export default function Dashboard() {
               </div>
 
               {/* 3 Subject Items Styled Like Home.jsx Sample Data */}
-              <div className="mt-5 space-y-3.5"></div>
+              <div className="mt-5 space-y-4">
+                {loading ? null : todaySubjects.length === 0 ? (
+                  <p className="text-sm text-zinc-500">
+                    No study time yet today.
+                  </p>
+                ) : (
+                  todaySubjects.slice(0, 5).map((row) => {
+                    const percent =
+                      todayTotal > 0
+                        ? Math.min(100, (row.total_seconds / todayTotal) * 100)
+                        : 0;
+                    return (
+                      <div key={row.subject_id ?? "general"}>
+                        <div className="flex items-center justify-between gap-3 text-xs">
+                          <span className="truncate font-medium text-zinc-200">
+                            {row.name || "General Study"}
+                          </span>
+                          <span className="shrink-0 font-mono text-zinc-400">
+                            {formatDuration(row.total_seconds)}
+                          </span>
+                        </div>
+                        <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/8">
+                          <div
+                            className="h-full rounded-full bg-[#FC4C02] transition-all duration-500"
+                            style={{ width: `${percent}%` }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
             </div>
           </div>
 
@@ -299,6 +340,15 @@ export default function Dashboard() {
                   {elapsed >= 3600 ? "HRS : MIN : SEC" : "MIN : SEC"}
                 </p>
 
+                <div className="mt-5 inline-flex items-center gap-2 rounded-lg border border-white/8 bg-white/3 px-3.5 py-1.5 font-mono text-xs text-zinc-300">
+                  <span className="uppercase tracking-widest text-zinc-500">
+                    Today
+                  </span>
+                  <span className="font-semibold text-white">
+                    {formatDuration(todayTotal)}
+                  </span>
+                </div>
+
                 <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
                   <button
                     type="button"
@@ -371,8 +421,8 @@ export default function Dashboard() {
               My Goals
             </Link>
 
-            <Link to="/this-week" className="transition hover:text-white">
-              This Week
+            <Link to="/progress" className="transition hover:text-white">
+              Progress
             </Link>
           </div>
         </div>

@@ -13,3 +13,6 @@ export const stopSession = (notes) =>
     method: "PATCH",
     body: JSON.stringify({ notes }),
   });
+
+export const getTodaySummary = (from) =>
+  api(`/sessions/today?from=${encodeURIComponent(from)}`);

@@ -145,13 +145,6 @@ export default function Subjects() {
       <div className="mx-auto max-w-4xl px-6 py-10">
         {/* Top Back Navigation */}
         <div className="mb-6 flex items-center justify-between">
-          <Link
-            to="/dashboard"
-            className="inline-flex items-center gap-2 rounded-xl border border-white/10 bg-[#0B0B0F]/80 px-3.5 py-2 font-mono text-xs text-zinc-300 backdrop-blur-md transition hover:border-[#FC4C02]/40 hover:text-white"
-          >
-            <ArrowLeft className="h-3.5 w-3.5 text-[#FF6B2B]" />
-            Dashboard
-          </Link>
 
           {!loading && !error && (
             <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3.5 py-1.5 font-mono text-xs text-zinc-400">
