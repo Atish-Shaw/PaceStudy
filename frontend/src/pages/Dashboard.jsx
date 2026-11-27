@@ -15,6 +15,8 @@ import {
 
 import { useAuth } from "../hooks/useAuth";
 import { useStudySession } from "../hooks/useStudySession";
+import { useSessionHistory } from "../hooks/useSessionHistory";
+
 
 function formatTime(totalSecs) {
     const hrs = Math.floor(totalSecs / 3600);
@@ -37,8 +39,10 @@ function formatTime(totalSecs) {
 
 export default function Dashboard() {
   const { user } = useAuth();
+  const { totalCount } = useSessionHistory();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
+  
 
   const {
     subjects,
@@ -86,6 +90,7 @@ export default function Dashboard() {
     : selectedSubject
       ? selectedSubject.name
       : "General Study";
+  
 
   return (
     <div className="relative flex min-h-screen flex-col text-white font-sans selection:bg-[#FC4C02] selection:text-white overflow-x-hidden">
@@ -130,7 +135,7 @@ export default function Dashboard() {
                   <Clock className="mx-auto h-4 w-4 text-[#FF6B2B]" />
 
                   <p className="mt-1.5 font-mono text-lg font-semibold text-white">
-                    {sessionCount}
+                    {totalCount}
                   </p>
 
                   <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
@@ -151,6 +156,63 @@ export default function Dashboard() {
                 </div>
               </div>
             </div>
+
+
+            {/* 2. Today's Study Stats Card */}
+            <div className="rounded-2xl border border-white/8 bg-[#0B0B0F]/85 p-6 backdrop-blur-xl">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#FF6B2B]">
+                    Daily Activity
+                  </p>
+
+                  <h3 className="mt-1 text-lg font-semibold text-white">
+                    Today's Study
+                  </h3>
+                </div>
+
+                <Calendar className="h-5 w-5 text-[#FF6B2B]" />
+              </div>
+
+              <div className="mt-5 grid grid-cols-2 gap-3">
+                {/* Sessions Today */}
+                <div className="rounded-xl border border-white/6 bg-white/2 p-4">
+                  <div className="flex items-center gap-2">
+                    <Layers className="h-4 w-4 text-[#FF6B2B]" />
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+                      Sessions Today
+                    </p>
+                  </div>
+
+                  <p className="mt-3 font-mono text-2xl font-semibold text-white">
+                    {sessionCount}
+                  </p>
+
+                  <p className="mt-1 text-xs text-zinc-500">
+                    Completed and active
+                  </p>
+                </div>
+
+                {/* Total Time Today */}
+                <div className="rounded-xl border border-white/6 bg-white/2 p-4">
+                  <div className="flex items-center gap-2">
+                    <Clock className="h-4 w-4 text-[#FF6B2B]" />
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+                      Time Studied
+                    </p>
+                  </div>
+
+                  <p className="mt-3 font-mono text-2xl font-semibold text-white">
+                    {formatDuration(todayTotal)}
+                  </p>
+
+                  <p className="mt-1 text-xs text-zinc-500">
+                    Total focus time today
+                  </p>
+                </div>
+              </div>
+            </div>
+
 
             {/* 2. Same-Width Subject Preview Card + Extend Button */}
             <div className="rounded-2xl border border-white/8 bg-[#0B0B0F]/85 p-6 backdrop-blur-xl">
@@ -317,7 +379,7 @@ export default function Dashboard() {
                         );
                       })}
                     </div>
-                                        {!loading && subjects.length === 0 && (
+                    {!loading && subjects.length === 0 && (
                       <Link
                         to="/subjects"
                         onClick={() => setDropdownOpen(false)}

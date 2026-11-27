@@ -30,7 +30,7 @@ export default function App() {
       <Route element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
         <Route path="/dashboard" element={<Dashboard />} />
         <Route path="/subjects" element={<Subjects />} />
-        <Route path='/sessions' element={<Session />} />
+        <Route path='/allsession' element={<Session />} />
         <Route path='/goals' element={<Goals />} />
         <Route path='/progress' element={<Progress />} />
       </Route>

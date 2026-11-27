@@ -16,3 +16,7 @@ export const stopSession = (notes) =>
 
 export const getTodaySummary = (from) =>
   api(`/sessions/today?from=${encodeURIComponent(from)}`);
+
+
+export const allSession = (page = 1, limit = 10) =>
+  api(`/sessions/allsession?page=${page}&limit=${limit}`);

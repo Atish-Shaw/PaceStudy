@@ -146,3 +146,92 @@ export async function getTodaySummary(req, res) {
     return res.status(500).json({ message: "Something went wrong" });
   }
 }
+
+
+
+
+export async function allSession(req, res) {
+  try {
+    const userId = req.session.userId;
+
+    // 1. Get pagination values
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+
+    const limit = Math.min(
+      50,
+      Math.max(1, parseInt(req.query.limit, 10) || 10)
+    );
+
+    const offset = (page - 1) * limit;
+
+    // 2. Execute all three queries simultaneously
+    const [countResult, durationResult, result] = await Promise.all([
+      // Total completed sessions
+      pool.query(
+        `SELECT COUNT(*)::int AS total
+         FROM sessions
+         WHERE user_id = $1
+           AND ended_at IS NOT NULL`,
+        [userId]
+      ),
+
+      // Total study duration across all completed sessions
+      pool.query(
+        `SELECT
+           COALESCE(
+             FLOOR(
+               SUM(EXTRACT(EPOCH FROM (ended_at - started_at)))
+             ),
+             0
+           )::bigint AS total_seconds
+         FROM sessions
+         WHERE user_id = $1
+           AND ended_at IS NOT NULL`,
+        [userId]
+      ),
+
+      // Get sessions for the requested page
+      pool.query(
+        `SELECT
+           s.id,
+           s.notes,
+           s.started_at,
+           s.ended_at,
+           s.subject_id,
+           sub.name AS subject_name
+         FROM sessions s
+         LEFT JOIN subjects sub
+           ON s.subject_id = sub.id
+         WHERE s.user_id = $1
+           AND s.ended_at IS NOT NULL
+         ORDER BY s.started_at DESC, s.id DESC
+         LIMIT $2 OFFSET $3`,
+        [userId, limit, offset]
+      ),
+    ]);
+
+    // 3. Extract results
+    const total = countResult.rows[0].total;
+
+    const totalSeconds = Number(
+      durationResult.rows[0].total_seconds
+    );
+
+    // 4. Send response
+    return res.status(200).json({
+      sessions: result.rows,
+      total,
+      totalSeconds,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    });
+
+  } catch (err) {
+    console.error(err);
+
+    return res.status(500).json({
+      message: "Something went wrong",
+    });
+  }
+}

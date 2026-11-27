@@ -1,7 +1,5 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
 import {
-  ArrowLeft,
   BookOpen,
   Layers,
   Clock,
@@ -12,6 +10,7 @@ import {
   Pencil,
   Check,
 } from "lucide-react";
+
 import {
   getSubjects,
   createSubject,

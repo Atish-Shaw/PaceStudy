@@ -5,7 +5,7 @@ import { useAuth } from "../../hooks/useAuth";
 
 const navItems = [
   { label: "Dashboard", to: "/dashboard" },
-  { label: "Sessions", to: "/sessions" },
+  { label: "Sessions", to: "/allsession" },
   { label: "Subjects", to: "/subjects" },
   { label: "Goals", to: "/goals" },
   { label: "Progress", to: "/progress" },
