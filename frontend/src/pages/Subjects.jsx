@@ -15,8 +15,11 @@ import {
   getSubjects,
   createSubject,
   deleteSubject,
-  renameSubject,
+  updateSubject,
 } from "../services/subjectService";
+
+import ColorPicker from "../components/ColorPicker";
+import { SUBJECT_COLORS } from "../constants/subjectColors";
 
 export default function Subjects() {
   const [subjects, setSubjects] = useState([]);
@@ -34,6 +37,9 @@ export default function Subjects() {
   const [editName, setEditName] = useState("");
   const [renameBusy, setRenameBusy] = useState(false);
   const [renameError, setRenameError] = useState("");
+
+  const [color, setColor] = useState(SUBJECT_COLORS[0]);
+  const [editColor, setEditColor] = useState(SUBJECT_COLORS[0]);
 
   useEffect(() => {
     let cancelled = false;
@@ -67,10 +73,11 @@ export default function Subjects() {
     setBusy(true);
     setFormError("");
     try {
-      const created = await createSubject(trimmed);
+      const created = await createSubject(trimmed, color);
       setSubjects((prev) => [...prev, created]);
       setName("");
-      setIsAdding(false);
+      setColor(SUBJECT_COLORS[0]);
+      setIsAdding(false);;
     } catch (err) {
       setFormError(err.message);
     } finally {
@@ -101,6 +108,7 @@ export default function Subjects() {
   function startEdit(subject) {
     setEditingId(subject.id);
     setEditName(subject.name);
+    setEditColor(subject.color);
     setRenameError("");
   }
 
@@ -111,33 +119,39 @@ export default function Subjects() {
   }
 
   async function handleRename(e, subject) {
-    e.preventDefault();
-    if (renameBusy) return;
+  e.preventDefault();
+  if (renameBusy) return;
 
-    const trimmed = editName.trim();
-    if (!trimmed) {
-      setRenameError("Subject name cannot be empty");
-      return;
-    }
-    if (trimmed === subject.name) {
-      cancelEdit();
-      return;
-    }
-
-    setRenameBusy(true);
-    setRenameError("");
-    try {
-      await renameSubject(subject.id, trimmed);
-      setSubjects((prev) =>
-        prev.map((s) => (s.id === subject.id ? { ...s, name: trimmed } : s))
-      );
-      cancelEdit();
-    } catch (err) {
-      setRenameError(err.message);
-    } finally {
-      setRenameBusy(false);
-    }
+  const trimmed = editName.trim();
+  if (!trimmed) {
+    setRenameError("Subject name cannot be empty");
+    return;
   }
+
+  const nameChanged = trimmed !== subject.name;
+  const colorChanged = editColor !== subject.color;
+  if (!nameChanged && !colorChanged) {
+    cancelEdit();
+    return;
+  }
+
+  setRenameBusy(true);
+  setRenameError("");
+  try {
+    const updated = await updateSubject(subject.id, {
+      ...(nameChanged && { name: trimmed }),
+      ...(colorChanged && { color: editColor }),
+    });
+    setSubjects((prev) =>
+      prev.map((s) => (s.id === subject.id ? { ...s, ...updated } : s))
+    );
+    cancelEdit();
+  } catch (err) {
+    setRenameError(err.message);
+  } finally {
+    setRenameBusy(false);
+  }
+}
 
   return (
     <div className="min-h-screen text-white font-sans selection:bg-[#FC4C02] selection:text-white">
@@ -219,6 +233,13 @@ export default function Subjects() {
                 </button>
               </div>
 
+              <div className="mt-3 flex items-center gap-3">
+                <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
+                  Color
+                </span>
+                <ColorPicker value={color} onChange={setColor} disabled={busy} />
+              </div>
+
               {formError && (
                 <p className="mt-2.5 font-mono text-xs text-red-400">
                   {formError}
@@ -279,7 +300,14 @@ export default function Subjects() {
                     className="group relative flex items-center justify-between rounded-xl border border-white/8 bg-white/[0.02] p-4 transition-all duration-200 hover:border-[#FC4C02]/40 hover:bg-white/[0.04]"
                   >
                     <div className="flex min-w-0 items-center gap-3.5">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/8 bg-[#121218] text-[#FF6B2B] transition group-hover:border-[#FC4C02]/40 group-hover:bg-[#FC4C02]/10">
+                      <div
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border"
+                        style={{
+                          color: s.color,
+                          borderColor: `${s.color}66`,
+                          backgroundColor: `${s.color}1A`,
+                        }}
+                      >
                         <BookOpen className="h-4 w-4" />
                       </div>
 
@@ -299,6 +327,13 @@ export default function Subjects() {
                             disabled={renameBusy}
                             className="w-full min-w-0 rounded-lg border border-[#FC4C02]/50 bg-black/40 px-2.5 py-1.5 text-sm text-white outline-none disabled:opacity-50"
                           />
+                          <div className="mt-2">
+                            <ColorPicker
+                              value={editColor}
+                              onChange={setEditColor}
+                              disabled={renameBusy}
+                            />
+                          </div>
                           {renameError && (
                             <p className="mt-1.5 font-mono text-[11px] text-red-400">
                               {renameError}

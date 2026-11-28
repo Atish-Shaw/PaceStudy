@@ -8,7 +8,7 @@ const navItems = [
   { label: "Sessions", to: "/allsession" },
   { label: "Subjects", to: "/subjects" },
   { label: "Goals", to: "/goals" },
-  { label: "Progress", to: "/progress" },
+  //{ label: "Progress", to: "/progress" },
 ];
 
 export default function DashboardNavbar() {

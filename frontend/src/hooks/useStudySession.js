@@ -6,8 +6,14 @@ import {
   stopSession,
   getTodaySummary,
 } from "../services/sessionService";
+import { getGoals } from "../services/goalService";
 
-const EMPTY_TODAY = { session_count: 0, total_seconds: 0, by_subject: [] };
+const EMPTY_TODAY = {
+  session_count: 0,
+  total_seconds: 0,
+  total_sessions: 0,
+  by_subject: [],
+};
 
 // Aaj subah 12:00 AM, user ke apne time zone mein
 function startOfTodayMs() {
@@ -20,12 +26,23 @@ function fetchToday() {
   return getTodaySummary(new Date(startOfTodayMs()).toISOString());
 }
 
+// Sirf daily goal chahiye, isliye week wali date ka farak nahi padta
+function fetchDailyGoal() {
+  const from = new Date(startOfTodayMs()).toISOString();
+  return getGoals(from, from)
+    .then((goals) => goals.daily)
+    .catch(() => null); // goals fail ho to dashboard na tootey
+}
+
 // Kisi subject ke total mein seconds jodna (row na ho to nayi row banana)
-function addToSubjects(rows, subjectId, name, seconds) {
+function addToSubjects(rows, subjectId, name, color, seconds) {
   if (seconds <= 0) return rows;
   const idx = rows.findIndex((r) => r.subject_id === subjectId);
   if (idx === -1) {
-    return [...rows, { subject_id: subjectId, name, total_seconds: seconds }];
+    return [
+      ...rows,
+      { subject_id: subjectId, name, color, total_seconds: seconds },
+    ];
   }
   return rows.map((r, i) =>
     i === idx ? { ...r, total_seconds: r.total_seconds + seconds } : r
@@ -37,6 +54,7 @@ export function useStudySession() {
   const [currentSession, setCurrentSession] = useState(null);
   const [selectedSubjectId, setSelectedSubjectId] = useState(null);
   const [today, setToday] = useState(EMPTY_TODAY);
+  const [dailyGoal, setDailyGoal] = useState(null);
   const [now, setNow] = useState(() => Date.now());
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -46,12 +64,18 @@ export function useStudySession() {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([getSubjects(), getCurrentSession(), fetchToday()])
-      .then(([subs, session, summary]) => {
+    Promise.all([
+      getSubjects(),
+      getCurrentSession(),
+      fetchToday(),
+      fetchDailyGoal(),
+    ])
+      .then(([subs, session, summary, goal]) => {
         if (cancelled) return;
         setSubjects(subs);
         setCurrentSession(session);
         setToday(summary);
+        setDailyGoal(goal);
       })
       .catch((err) => {
         if (!cancelled) setError(err.message);
@@ -92,6 +116,12 @@ export function useStudySession() {
   // Dashboard par dikhne wali values: backend ka total + chalta session
   const todayTotal = today.total_seconds + liveSeconds;
   const sessionCount = today.session_count + (startedToday ? 1 : 0);
+  const totalSessions = today.total_sessions + (isRunning ? 1 : 0);
+
+  // Daily goal hours mein (target_minutes / 60), goal na ho to 0
+  const dailyGoalHours = dailyGoal
+    ? Math.round((dailyGoal.target_minutes / 60) * 100) / 100
+    : 0;
 
   const todaySubjects = (
     isRunning
@@ -99,6 +129,7 @@ export function useStudySession() {
           today.by_subject,
           currentSession.subject_id,
           currentSession.subject_name,
+          currentSession.subject_color,
           liveSeconds
         )
       : today.by_subject
@@ -128,6 +159,7 @@ export function useStudySession() {
       setCurrentSession({
         ...created,
         subject_name: subject ? subject.name : null,
+        subject_color: subject ? subject.color : null,
       });
     } catch (err) {
       if (err.message === "A session is already running") {
@@ -161,10 +193,12 @@ export function useStudySession() {
       setToday((prev) => ({
         session_count: prev.session_count + (finishedStartedToday ? 1 : 0),
         total_seconds: prev.total_seconds + finishedSeconds,
+        total_sessions: prev.total_sessions + 1,
         by_subject: addToSubjects(
           prev.by_subject,
           finished.subject_id,
           finished.subject_name,
+          finished.subject_color,
           finishedSeconds
         ),
       }));
@@ -191,6 +225,8 @@ export function useStudySession() {
     elapsed,
     todayTotal,
     sessionCount,
+    totalSessions,
+    dailyGoalHours,
     todaySubjects,
     busy,
     loading,

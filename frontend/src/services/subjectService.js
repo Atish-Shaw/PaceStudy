@@ -1,16 +1,15 @@
 import {api} from "./api";
 
-export const createSubject = (name)=>
+export const createSubject = (name, color) =>
     api("/subjects", {
-        method:"POST",
-        body: JSON.stringify({name}),
+        method: "POST",
+        body: JSON.stringify({ name, color }),
     });
 
-
-export const renameSubject = (id,name)=>
-    api(`/subjects/${id}`,{
-        method:"PATCH",
-        body:JSON.stringify({name}),
+export const updateSubject = (id, fields) =>
+    api(`/subjects/${id}`, {
+        method: "PATCH",
+        body: JSON.stringify(fields),
     });
 
 export const getSubjects = ()=> api("/subjects");

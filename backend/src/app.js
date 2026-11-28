@@ -7,6 +7,7 @@ import pool from "./config/db.js";
 import authRouter from "./routes/authRouter.js";
 import subjectRouter from "./routes/subjectRouter.js";
 import sessionRouter from "./routes/sessionRouter.js";
+import goalRouter from "./routes/goalRouter.js";
 
 dotenv.config();
 const app = express();
@@ -43,7 +44,7 @@ app.use("/auth", authRouter);
 
 app.use("/subjects" , subjectRouter);
 app.use("/sessions" ,sessionRouter);
-
+app.use("/goals", goalRouter);
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Server running on port http://localhost:${PORT}`);

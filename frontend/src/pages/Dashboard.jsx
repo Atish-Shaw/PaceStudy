@@ -15,7 +15,8 @@ import {
 
 import { useAuth } from "../hooks/useAuth";
 import { useStudySession } from "../hooks/useStudySession";
-import { useSessionHistory } from "../hooks/useSessionHistory";
+
+import { GENERAL_COLOR } from "../constants/subjectColors";
 
 
 function formatTime(totalSecs) {
@@ -39,7 +40,6 @@ function formatTime(totalSecs) {
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const { totalCount } = useSessionHistory();
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
   
@@ -53,7 +53,9 @@ export default function Dashboard() {
     elapsed,
     todayTotal,     
     sessionCount,  
+    totalSessions,
     todaySubjects,
+    dailyGoalHours,
     busy,
     loading,
     error,
@@ -90,6 +92,12 @@ export default function Dashboard() {
     : selectedSubject
       ? selectedSubject.name
       : "General Study";
+
+  const dropdownColor = isRunning
+    ? currentSession.subject_color || GENERAL_COLOR
+    : selectedSubject
+      ? selectedSubject.color
+      : GENERAL_COLOR;
   
 
   return (
@@ -135,7 +143,7 @@ export default function Dashboard() {
                   <Clock className="mx-auto h-4 w-4 text-[#FF6B2B]" />
 
                   <p className="mt-1.5 font-mono text-lg font-semibold text-white">
-                    {totalCount}
+                    {totalSessions}
                   </p>
 
                   <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
@@ -147,7 +155,7 @@ export default function Dashboard() {
                   <Target className="mx-auto h-4 w-4 text-[#FF6B2B]" />
 
                   <p className="mt-1.5 font-mono text-lg font-semibold text-white">
-                    0
+                    {dailyGoalHours}
                   </p>
 
                   <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
@@ -251,8 +259,14 @@ export default function Dashboard() {
                     return (
                       <div key={row.subject_id ?? "general"}>
                         <div className="flex items-center justify-between gap-3 text-xs">
-                          <span className="truncate font-medium text-zinc-200">
-                            {row.name || "General Study"}
+                          <span className="flex min-w-0 items-center gap-2">
+                            <span
+                              className="h-2 w-2 shrink-0 rounded-full"
+                              style={{ backgroundColor: row.color || GENERAL_COLOR }}
+                            />
+                            <span className="truncate font-medium text-zinc-200">
+                              {row.name || "General Study"}
+                            </span>
                           </span>
                           <span className="shrink-0 font-mono text-zinc-400">
                             {formatDuration(row.total_seconds)}
@@ -260,8 +274,11 @@ export default function Dashboard() {
                         </div>
                         <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/8">
                           <div
-                            className="h-full rounded-full bg-[#FC4C02] transition-all duration-500"
-                            style={{ width: `${percent}%` }}
+                            className="h-full rounded-full transition-all duration-500"
+                            style={{
+                              width: `${percent}%`,
+                              backgroundColor: row.color || GENERAL_COLOR,
+                            }}
                           />
                         </div>
                       </div>
@@ -313,7 +330,7 @@ export default function Dashboard() {
                         : "border-white/10 bg-white/4 text-zinc-300 hover:border-white/20 hover:bg-white/[0.07] hover:text-white"
                     } disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer`}
                   >
-                    <BookOpen className="h-3.5 w-3.5 text-[#FF6B2B]" />
+                    <BookOpen className="h-3.5 w-3.5" style={{ color: dropdownColor }} />
                       <span className="max-w-45 truncate">
                         {dropdownLabel}
                       </span>
@@ -344,7 +361,13 @@ export default function Dashboard() {
                           : "text-zinc-300 hover:bg-white/5 hover:text-white"
                       }`}
                     >
-                      <span>General Study</span>
+                      <span className="flex items-center gap-2">
+                        <span
+                          className="h-2 w-2 shrink-0 rounded-full"
+                          style={{ backgroundColor: GENERAL_COLOR }}
+                        />
+                        General Study
+                      </span>
                       {!selectedSubjectId && (
                         <Check className="h-3.5 w-3.5 text-[#FF6B2B]" />
                       )}
@@ -371,7 +394,13 @@ export default function Dashboard() {
                                 : "text-zinc-300 hover:bg-white/5 hover:text-white"
                             }`}
                           >
-                            <span className="truncate">{subject.name}</span>
+                            <span className="flex min-w-0 items-center gap-2">
+                              <span
+                                className="h-2 w-2 shrink-0 rounded-full"
+                                style={{ backgroundColor: subject.color }}
+                              />
+                              <span className="truncate">{subject.name}</span>
+                            </span>
                             {isSelected && (
                               <Check className="h-3.5 w-3.5 shrink-0 text-[#FF6B2B]" />
                             )}
@@ -471,7 +500,7 @@ export default function Dashboard() {
           </div>
 
           <div className="flex items-center gap-6 text-xs text-zinc-400">
-            <Link to="/sessions" className="transition hover:text-white">
+            <Link to="/allsession" className="transition hover:text-white">
               My Sessions
             </Link>
 
@@ -483,9 +512,10 @@ export default function Dashboard() {
               My Goals
             </Link>
 
-            <Link to="/progress" className="transition hover:text-white">
+            {/*<Link to="/progress" className="transition hover:text-white">
               Progress
-            </Link>
+            </Link> */}
+            
           </div>
         </div>
       </footer>

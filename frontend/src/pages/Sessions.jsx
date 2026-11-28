@@ -1,4 +1,3 @@
-
 import { useMemo, useState } from "react";
 import {
   Clock,
@@ -13,7 +12,10 @@ import {
 
 import { useSessionHistory } from "../hooks/useSessionHistory";
 
-const PAGE_SIZE = 10;
+import { GENERAL_COLOR } from "../constants/subjectColors";
+
+const subjectColor = (session) => session.subject_color || GENERAL_COLOR;
+
 
 export default function Session() {
   const {
@@ -131,24 +133,8 @@ export default function Session() {
     return groups;
   }, [filteredSessions]);
 
-  // Total focus time
-  const loadedSeconds = sessions.reduce((total, session) => {
-    if (!session.ended_at) return total;
 
-    return (
-      total +
-      Math.max(
-        0,
-        Math.floor(
-          (new Date(session.ended_at) -
-            new Date(session.started_at)) /
-            1000
-        )
-      )
-    );
-  }, 0);
-
-  const effectiveSeconds = totalStudySeconds || loadedSeconds;
+  const effectiveSeconds = totalStudySeconds;
   const effectiveCount = totalCount;
 
   const totalHours = Math.floor(effectiveSeconds / 3600);
@@ -308,7 +294,14 @@ export default function Session() {
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="space-y-2.5 min-w-0">
                           <div className="flex items-center gap-3 flex-wrap">
-                            <span className="font-mono text-xs font-medium px-2.5 py-1 rounded-md bg-[#FC4C02]/10 text-[#FF6B2B] border border-[#FC4C02]/30">
+                            <span
+                              className="font-mono text-xs font-medium px-2.5 py-1 rounded-md border"
+                              style={{
+                                color: subjectColor(session),
+                                backgroundColor: `${subjectColor(session)}1A`,
+                                borderColor: `${subjectColor(session)}4D`,
+                              }}
+                            >
                               {session.subject_name || "General Study"}
                             </span>
 
