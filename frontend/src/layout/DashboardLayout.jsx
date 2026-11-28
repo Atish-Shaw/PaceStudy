@@ -1,6 +1,6 @@
 import { Outlet } from "react-router-dom";
 import DashboardNavbar from "../components/navbar/DashboardNavbar";
-import Background from "./background";
+import Background from "./Background";
 
 export default function DashboardLayout() {
   return (
