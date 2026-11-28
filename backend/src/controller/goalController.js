@@ -1,7 +1,7 @@
 import pool from "../config/db.js";
 
 const PERIODS = ["daily", "weekly"];
-// Sensible upper limits: 24h per day, 168h per week
+
 const MAX_MINUTES = { daily: 1440, weekly: 10080 };
 
 function parseDate(value) {
@@ -10,8 +10,6 @@ function parseDate(value) {
   return Number.isNaN(d.getTime()) ? null : d.toISOString();
 }
 
-// GET /goals?dayFrom=...&weekFrom=...
-// Returns { daily: {target_minutes, done_seconds} | null, weekly: ... | null }
 export async function getGoals(req, res) {
   try {
     const userId = req.session.userId;
@@ -67,8 +65,6 @@ export async function getGoals(req, res) {
   }
 }
 
-// PUT /goals/:period   body: { target_minutes }
-// Creates the goal, or updates it if one already exists (one per period per user)
 export async function setGoal(req, res) {
   try {
     const userId = req.session.userId;
@@ -105,7 +101,6 @@ export async function setGoal(req, res) {
   }
 }
 
-// DELETE /goals/:period
 export async function deleteGoal(req, res) {
   try {
     const userId = req.session.userId;

@@ -45,8 +45,8 @@ function startOfWeek() {
 
 function daysLeftInWeek() {
   const today = new Date();
-  const day = today.getDay(); // 0 = Sun, 1 = Mon ... 6 = Sat
-  return day === 0 ? 1 : 8 - day; // Inclusive of today through Sunday
+  const day = today.getDay(); 
+  return day === 0 ? 1 : 8 - day;
 }
 
 function formatMinutes(mins) {

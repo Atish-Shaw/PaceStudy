@@ -1,103 +1,69 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useState } from "react";
+import { Link } from "react-router-dom";
 import {
   ArrowRight,
-  Flame,
   Timer,
-  Users,
-  BarChart3,
-  Heart,
+  BookOpen,
+  Target,
+  History,
   CheckCircle2,
   Sparkles,
   Clock,
   Layers,
-  Activity,
-} from 'lucide-react';
+  FileText,
+} from "lucide-react";
 
-const SAMPLE_ACTIVITIES = [
+const SAMPLE_SESSIONS = [
   {
     id: 1,
-    user: 'Aarav Mehta',
-    handle: '@aarav.dev',
-    avatar: 'AM',
-    club: 'Algorithms Track',
-    title: 'Dynamic Programming & Graph Traversals',
-    subject: 'Algorithms',
-    duration: '02h 45m',
-    focusScore: '96%',
-    splits: [
-      { label: 'Theory', pct: 35, color: 'bg-[#FC4C02]' },
-      { label: 'Practice Problems', pct: 65, color: 'bg-amber-400' },
-    ],
-    kudos: 42,
-    timeAgo: 'Sample session',
+    subject: "Algorithms",
+    color: "#FC4C02",
+    timeRange: "09:15 AM – 11:40 AM",
+    duration: "2h 25m",
+    day: "Today",
+    notes: "Solved 4 dynamic programming problems on trees and bitmasking.",
   },
   {
     id: 2,
-    user: 'Sanya Kapoor',
-    handle: '@sanya.sys',
-    avatar: 'SK',
-    club: 'Systems Track',
-    title: 'Raft Consensus & Replication Logs',
-    subject: 'System Design',
-    duration: '01h 50m',
-    focusScore: '94%',
-    splits: [
-      { label: 'Paper Reading', pct: 50, color: 'bg-[#FC4C02]' },
-      { label: 'Architecture Notes', pct: 50, color: 'bg-orange-300' },
-    ],
-    kudos: 29,
-    timeAgo: 'Sample session',
+    subject: "System Design",
+    color: "#38BDF8",
+    timeRange: "02:00 PM – 03:35 PM",
+    duration: "1h 35m",
+    day: "Today",
+    notes: "Read notes on consistent hashing, replication lag, and quorum reads.",
   },
   {
     id: 3,
-    user: 'Rohan Verma',
-    handle: '@rohan.os',
-    avatar: 'RV',
-    club: 'Core CS Track',
-    title: 'Virtual Memory Paging & TLB Flush',
-    subject: 'Operating Systems',
-    duration: '03h 10m',
-    focusScore: '98%',
-    splits: [
-      { label: 'C Implementation', pct: 70, color: 'bg-[#FC4C02]' },
-      { label: 'Debugging', pct: 30, color: 'bg-rose-400' },
-    ],
-    kudos: 64,
-    timeAgo: 'Sample session',
+    subject: "Operating Systems",
+    color: "#A855F7",
+    timeRange: "06:10 PM – 08:00 PM",
+    duration: "1h 50m",
+    day: "Yesterday",
+    notes: "Revised virtual memory page tables, TLB caching, and context switching.",
   },
 ];
 
-const SUBJECT_FILTERS = ['All', 'Algorithms', 'System Design', 'Operating Systems'];
+const SUBJECT_FILTERS = ["All", "Algorithms", "System Design", "Operating Systems"];
 
 export default function Home() {
-  const [selectedSubject, setSelectedSubject] = useState('All');
-  const [kudosMap, setKudosMap] = useState({});
+  const [selectedSubject, setSelectedSubject] = useState("All");
 
-  const filteredActivities =
-    selectedSubject === 'All'
-      ? SAMPLE_ACTIVITIES
-      : SAMPLE_ACTIVITIES.filter((item) => item.subject === selectedSubject);
-
-  const toggleKudos = (id) => {
-    setKudosMap((prev) => ({
-      ...prev,
-      [id]: !prev[id],
-    }));
-  };
+  const filteredSessions =
+    selectedSubject === "All"
+      ? SAMPLE_SESSIONS
+      : SAMPLE_SESSIONS.filter((item) => item.subject === selectedSubject);
 
   return (
     <div className="relative min-h-screen text-white selection:bg-[#FC4C02] selection:text-white overflow-x-hidden">
-      
       {/* Main Content */}
       <main className="relative z-10">
         {/* HERO BENTO SECTION */}
         <section className="mx-auto max-w-7xl px-6 pt-28 pb-16">
           <div className="grid grid-cols-1 border border-white/[0.08] bg-white/[0.01] backdrop-blur-[2px] md:grid-cols-12">
-            {/* Left Filler Bento Tile — Product Telemetry Spec */}
+            {/* Left Filler Bento Tile */}
             <div className="hidden border-r border-white/[0.08] p-8 md:col-span-2 md:flex md:flex-col md:justify-between">
               <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-500">
-                01 // PRECISION
+                01 // FOCUS
               </span>
             </div>
 
@@ -105,16 +71,18 @@ export default function Home() {
             <div className="px-6 py-16 text-center md:col-span-8 md:px-14 md:py-20">
               <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-zinc-300">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#FC4C02] animate-pulse" />
-                Your personal study performance tracker
+                Your personal study tracker
               </div>
 
               <h1 className="mx-auto max-w-2xl text-4xl font-semibold tracking-tight text-white sm:text-6xl sm:leading-[1.08]">
-                The smart way to track and pace your study
+                Make your study time{" "}
+                <span className="text-[#FF6B2B]">count.</span>
               </h1>
 
               <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed text-zinc-400 sm:text-lg">
-                Log every focus session by subject, analyze your daily splits, and
-                turn solo study hours into visible momentum.
+                PaceStudy helps you track study sessions, organize subjects, set
+                study goals, and keep a clear record of the time you invest in
+                learning.
               </p>
 
               <div className="mt-9 flex flex-wrap items-center justify-center gap-3.5">
@@ -135,56 +103,53 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Right Filler Bento Tile — Target Pace Spec */}
+            {/* Right Filler Bento Tile */}
             <div className="hidden border-l border-white/[0.08] p-8 md:col-span-2 md:flex md:flex-col md:justify-between">
               <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-zinc-500">
                 02 // PACING
               </span>
             </div>
 
-            {/* Second Row: Product Philosophy Callout (Replaces unverified testimonial) */}
+            {/* Second Row: Product Philosophy Callout */}
             <div className="border-t border-white/[0.08] px-6 py-10 text-center md:col-span-12">
               <p className="font-mono text-xs uppercase tracking-[0.24em] text-[#FF6B2B]">
                 The Core Loop
               </p>
               <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-zinc-300 sm:text-base">
-                Built for learners who treat deep work like training. Start a timer,
-                tag your subjects, review your splits, and build an unbroken daily streak.
+                Keep your workflow simple: start a study timer, organize what
+                you learn by subject, work toward your daily and weekly targets,
+                and review your recorded sessions.
               </p>
             </div>
 
-            {/* Third Row: Core Capabilities Strip (Replaces fake club logos) */}
+            {/* Third Row: Core Capabilities Strip */}
             <div className="border-t border-white/[0.08] bg-black/25 px-6 py-7 md:col-span-12">
               <p className="text-center text-xs font-medium text-zinc-400">
-                Everything included in your personal study log
+                Everything included in your personal study space
               </p>
               <div className="mt-5 flex flex-wrap items-center justify-center gap-x-9 gap-y-4 text-zinc-300/90">
                 <span className="inline-flex items-center gap-2 font-mono text-xs font-medium tracking-wider">
                   <Clock className="h-3.5 w-3.5 text-[#FF6B2B]" />
-                  LIVE STOPWATCH
+                  STUDY TIMER
                 </span>
                 <span className="inline-flex items-center gap-2 font-mono text-xs font-medium tracking-wider">
                   <Layers className="h-3.5 w-3.5 text-[#FF6B2B]" />
-                  SUBJECT SPLITS
+                  YOUR SUBJECTS
                 </span>
                 <span className="inline-flex items-center gap-2 font-mono text-xs font-medium tracking-wider">
-                  <Flame className="h-3.5 w-3.5 text-[#FF6B2B]" />
-                  DAILY STREAKS
+                  <Target className="h-3.5 w-3.5 text-[#FF6B2B]" />
+                  DAILY &amp; WEEKLY GOALS
                 </span>
                 <span className="inline-flex items-center gap-2 font-mono text-xs font-medium tracking-wider">
-                  <Activity className="h-3.5 w-3.5 text-[#FF6B2B]" />
-                  FOCUS METRICS
-                </span>
-                <span className="inline-flex items-center gap-2 font-mono text-xs font-medium tracking-wider">
-                  <Users className="h-3.5 w-3.5 text-[#FF6B2B]" />
-                  STUDY CLUBS
+                  <History className="h-3.5 w-3.5 text-[#FF6B2B]" />
+                  SESSION HISTORY
                 </span>
               </div>
             </div>
           </div>
         </section>
 
-        {/* SAMPLE ACTIVITY FEED PREVIEW */}
+        {/* SAMPLE SESSION LOG PREVIEW */}
         <section className="mx-auto max-w-7xl px-6 py-16">
           <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
             <div>
@@ -210,10 +175,10 @@ export default function Home() {
                     key={subject}
                     type="button"
                     onClick={() => setSelectedSubject(subject)}
-                    className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition ${
+                    className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition cursor-pointer ${
                       active
-                        ? 'bg-white text-[#08080A]'
-                        : 'border border-white/10 bg-white/[0.03] text-zinc-400 hover:border-white/20 hover:text-white'
+                        ? "bg-white text-[#08080A]"
+                        : "border border-white/10 bg-white/[0.03] text-zinc-400 hover:border-white/20 hover:text-white"
                     }`}
                   >
                     {subject}
@@ -224,105 +189,66 @@ export default function Home() {
           </div>
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-            {filteredActivities.map((item) => {
-              const liked = !!kudosMap[item.id];
-              return (
-                <article
-                  key={item.id}
-                  className="flex flex-col justify-between rounded-xl border border-white/[0.08] bg-[#0D0D11]/90 p-6 backdrop-blur-md transition hover:border-white/20"
-                >
-                  <div>
-                    {/* Header */}
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/[0.05] font-mono text-xs font-semibold text-white">
-                          {item.avatar}
-                        </div>
-                        <div>
-                          <p className="text-sm font-medium text-white">{item.user}</p>
-                          <p className="text-[11px] text-zinc-500">
-                            {item.club} · {item.timeAgo}
-                          </p>
-                        </div>
-                      </div>
-                      <span className="rounded-md border border-[#FC4C02]/30 bg-[#FC4C02]/10 px-2.5 py-1 font-mono text-[11px] font-medium text-[#FF6B2B]">
-                        {item.subject}
-                      </span>
-                    </div>
-
-                    {/* Session Title */}
-                    <h3 className="mt-5 text-base font-semibold text-white">
-                      {item.title}
-                    </h3>
-
-                    {/* Telemetry Metrics */}
-                    <div className="mt-4 grid grid-cols-2 gap-3 border-y border-white/[0.06] py-3.5">
-                      <div>
-                        <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
-                          Duration
-                        </p>
-                        <p className="mt-0.5 font-mono text-lg font-semibold text-white">
-                          {item.duration}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
-                          Focus Efficiency
-                        </p>
-                        <p className="mt-0.5 font-mono text-lg font-semibold text-emerald-400">
-                          {item.focusScore}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Subject Sub-Topic Split Bar */}
-                    <div className="mt-4">
-                      <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-                        {item.splits.map((split) => (
-                          <div
-                            key={split.label}
-                            style={{ width: `${split.pct}%` }}
-                            className={split.color}
-                          />
-                        ))}
-                      </div>
-                      <div className="mt-2 flex items-center justify-between text-[11px] text-zinc-400">
-                        {item.splits.map((split) => (
-                          <span key={split.label}>
-                            {split.label} ({split.pct}%)
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Kudos Footer */}
-                  <div className="mt-5 flex items-center justify-between pt-2">
-                    <button
-                      type="button"
-                      onClick={() => toggleKudos(item.id)}
-                      className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
-                        liked
-                          ? 'border-[#FC4C02]/50 bg-[#FC4C02]/15 text-[#FF6B2B]'
-                          : 'border-white/10 bg-white/[0.02] text-zinc-400 hover:border-white/20 hover:text-white'
-                      }`}
+            {filteredSessions.map((session) => (
+              <article
+                key={session.id}
+                className="flex flex-col justify-between rounded-xl border border-white/[0.08] bg-[#0D0D11]/90 p-6 backdrop-blur-md transition hover:border-white/20"
+              >
+                <div>
+                  {/* Header */}
+                  <div className="flex items-center justify-between gap-3">
+                    <span
+                      className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-xs font-medium"
+                      style={{
+                        borderColor: `${session.color}40`,
+                        backgroundColor: `${session.color}18`,
+                        color: session.color,
+                      }}
                     >
-                      <Heart
-                        className={`h-3.5 w-3.5 ${liked ? 'fill-[#FC4C02] text-[#FC4C02]' : ''}`}
+                      <span
+                        className="h-1.5 w-1.5 rounded-full"
+                        style={{ backgroundColor: session.color }}
                       />
-                      <span>{item.kudos + (liked ? 1 : 0)} Kudos</span>
-                    </button>
+                      {session.subject}
+                    </span>
 
-                    <Link
-                      to="/signup"
-                      className="text-xs font-medium text-zinc-400 transition hover:text-white"
-                    >
-                      Start logging →
-                    </Link>
+                    <span className="font-mono text-[11px] text-zinc-500">
+                      {session.day}
+                    </span>
                   </div>
-                </article>
-              );
-            })}
+
+                  {/* Time Range */}
+                  <p className="mt-4 font-mono text-xs text-zinc-400 tabular-nums">
+                    {session.timeRange}
+                  </p>
+
+                  {/* Notes */}
+                  <p className="mt-3 flex items-start gap-2 text-sm leading-relaxed text-zinc-200">
+                    <FileText className="mt-0.5 h-4 w-4 shrink-0 text-zinc-500" />
+                    <span>{session.notes}</span>
+                  </p>
+                </div>
+
+                {/* Duration Footer */}
+                <div className="mt-6 flex items-baseline justify-between border-t border-white/[0.06] pt-4">
+                  <div>
+                    <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
+                      Duration
+                    </p>
+                    <p className="mt-0.5 font-mono text-lg font-semibold text-white tabular-nums">
+                      {session.duration}
+                    </p>
+                  </div>
+
+                  <Link
+                    to="/signup"
+                    className="text-xs font-medium text-zinc-400 transition hover:text-white"
+                  >
+                    Start logging →
+                  </Link>
+                </div>
+              </article>
+            ))}
           </div>
         </section>
 
@@ -330,10 +256,10 @@ export default function Home() {
         <section className="mx-auto max-w-7xl px-6 py-16">
           <div className="mb-10 max-w-xl">
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#FF6B2B]">
-              Why PaceStudy
+              What you can do
             </p>
             <h2 className="mt-2 text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-              Built like an athlete’s training log.
+              Everything you need to manage your study routine.
             </h2>
           </div>
 
@@ -341,26 +267,26 @@ export default function Home() {
             <FeatureBentoCard
               icon={<Timer className="h-5 w-5 text-[#FF6B2B]" />}
               tag="01"
-              title="Subject Split Timers"
-              description="Switch subjects mid-session without losing momentum. Track exact time spent across DSA, OS, or revision."
+              title="Track study sessions"
+              description="Start and stop a study timer to record the time you spend learning."
             />
             <FeatureBentoCard
-              icon={<Flame className="h-5 w-5 text-[#FF6B2B]" />}
+              icon={<BookOpen className="h-5 w-5 text-[#FF6B2B]" />}
               tag="02"
-              title="Consistency Heatmaps"
-              description="Visualize your daily study streaks and weekly volume targets with crisp contribution heatmaps."
+              title="Organize your subjects"
+              description="Create your own subjects and keep your study sessions organized."
             />
             <FeatureBentoCard
-              icon={<Users className="h-5 w-5 text-[#FF6B2B]" />}
+              icon={<Target className="h-5 w-5 text-[#FF6B2B]" />}
               tag="03"
-              title="Study Clubs & Kudos"
-              description="Follow classmates, compare weekly leaderboards, and send kudos when someone finishes a deep block."
+              title="Set study goals"
+              description="Choose daily and weekly study targets and keep your effort on track."
             />
             <FeatureBentoCard
-              icon={<BarChart3 className="h-5 w-5 text-[#FF6B2B]" />}
+              icon={<History className="h-5 w-5 text-[#FF6B2B]" />}
               tag="04"
-              title="Pace Analytics"
-              description="Spot your peak focus hours and balance weak subjects before exam week arrives."
+              title="Review your sessions"
+              description="Look back at your recorded sessions and see how much time you have studied."
             />
           </div>
         </section>
@@ -372,21 +298,22 @@ export default function Home() {
               aria-hidden="true"
               className="pointer-events-none absolute -bottom-24 left-1/2 h-64 w-[520px] -translate-x-1/2 rounded-full opacity-55 blur-[90px]"
               style={{
-                background: 'radial-gradient(circle, #FF6B2B 0%, #9A2B09 60%, transparent 100%)',
+                background:
+                  "radial-gradient(circle, #FF6B2B 0%, #9A2B09 60%, transparent 100%)",
               }}
             />
 
             <div className="relative z-10 mx-auto max-w-xl">
               <div className="mb-4 inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400">
                 <Sparkles className="h-3.5 w-3.5 text-[#FF6B2B]" />
-                Free forever for individual students
+                Start at your own pace
               </div>
               <h2 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">
-                Ready to log your first session?
+                Ready to make your study time count?
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-zinc-400 sm:text-base">
-                Create your free PaceStudy profile in seconds and start tracking every
-                hour you invest in yourself.
+                Create an account, set your goals, and start recording your
+                study sessions.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
@@ -394,7 +321,7 @@ export default function Home() {
                   to="/signup"
                   className="inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3 text-sm font-semibold text-[#08080A] transition hover:bg-zinc-200"
                 >
-                  Create free account
+                  Create your account
                   <ArrowRight className="h-4 w-4" />
                 </Link>
                 <Link
@@ -408,15 +335,15 @@ export default function Home() {
               <div className="mt-6 flex flex-wrap items-center justify-center gap-5 text-xs text-zinc-500">
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-3.5 w-3.5 text-zinc-400" />
-                  Unlimited subject tags
+                  Personal study records
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-3.5 w-3.5 text-zinc-400" />
-                  Live Pomodoro &amp; stopwatch
+                  Live study timer
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <CheckCircle2 className="h-3.5 w-3.5 text-zinc-400" />
-                  Peer study clubs
+                  Daily and weekly goals
                 </span>
               </div>
             </div>
