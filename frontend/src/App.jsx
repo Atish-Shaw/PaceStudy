@@ -1,41 +1,60 @@
-import { Routes, Route} from 'react-router-dom';
+import session from "express-session";
+import connectPgSimple from "connect-pg-simple";
+import express from "express";
+import dotenv from "dotenv";
+import cors from "cors";
+import pool from "./config/db.js";
+import authRouter from "./routes/authRouter.js";
+import subjectRouter from "./routes/subjectRouter.js";
+import sessionRouter from "./routes/sessionRouter.js";
+import goalRouter from "./routes/goalRouter.js";
 
-import Home from './pages/Home';
-import Login from './pages/Login';
-import Signup from './pages/Signup';
-import Dashboard from './pages/Dashboard';
-import ProtectedRoute from './components/ProtectedRoute';
-import PublicLayout from './layout/PublicLayout';
-import AuthLayout from './layout/AuthLayout';
-import DashboardLayout from "./layout/DashboardLayout";
-import Subjects from './pages/Subjects';
-import Session from './pages/Sessions';
-import Goals from './pages/Goals';
-import Progress from './pages/Progress';
+dotenv.config();
+const app = express();
 
-export default function App() {
-  return (
-    <Routes>
-      <Route element={<PublicLayout />}>
-        <Route path="/" element={<Home />} />
-      </Route>
+app.set("trust proxy", 1);
 
-      {/* Authentication pages */}
-      <Route element={<AuthLayout />}>
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
-      </Route>
+app.use(
+  cors({
+    origin: process.env.FRONTEND_URL,
+    credentials: true,
+  })
+);
 
-      
-      <Route element={<ProtectedRoute><DashboardLayout /></ProtectedRoute>}>
-        <Route path="/dashboard" element={<Dashboard />} />
-        <Route path="/subjects" element={<Subjects />} />
-        <Route path='/allsession' element={<Session />} />
-        <Route path='/goals' element={<Goals />} />
-        <Route path='/progress' element={<Progress />} />
-      </Route>
+app.use(express.json());
 
-      <Route path="*" element={<p>Page not found</p>} />
-    </Routes>
-  );
-}
+app.use((req, res, next) => {
+  res.set("Cache-Control", "no-store");
+  next();
+});
+
+app.get("/health", (req, res) => {
+  res.json({ status: "ok" });
+});
+
+const PgStore = connectPgSimple(session);
+
+app.use(
+  session({
+    store: new PgStore({ pool: pool, tableName: "session" }),
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 1000 * 60 * 60 * 24 * 7,
+    },
+  })
+);
+
+app.use("/auth", authRouter);
+app.use("/subjects", subjectRouter);
+app.use("/sessions", sessionRouter);
+app.use("/goals", goalRouter);
+
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => {
+  console.log(`Server running on port http://localhost:${PORT}`);
+});
