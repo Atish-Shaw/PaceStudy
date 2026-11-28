@@ -62,7 +62,7 @@ All routes except register and login require a logged-in session.
 You need Node.js 20+ and a PostgreSQL database (a free Neon project works).
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/YOUR-REPO.git
+git clone https://github.com/Atish-Shaw/PaceStudy.git
 cd YOUR-REPO
 ```
 
