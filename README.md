@@ -2,7 +2,7 @@
 
 A study-session tracker. Start a timer, tag it with a subject, and see how much you actually studied today, this week, and against your goals.
 
-**Live demo:** https://YOUR-APP.vercel.app
+**Live demo:** (https://pacestudy-murex.vercel.app/)
 &nbsp;·&nbsp; the backend runs on a free tier, so the first request after a quiet period can take up to a minute to wake up.
 
 <!-- Add 3-4 screenshots in docs/screenshots/ and uncomment:
